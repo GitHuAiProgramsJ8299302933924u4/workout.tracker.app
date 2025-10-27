@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7c3aed">
+    <title>Workout Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 15px;
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .nav-tab:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .nav-tab.active {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .workout-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .workout-card {
+            background: rgba(255,255,255,0.2);
+            padding: 30px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .workout-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .workout-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #7c3aed;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #6d28d9;
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+        }
+        
+        .input-group input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        
+        .exercise-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .exercise-btn {
+            padding: 12px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .exercise-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .set-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .set-row input,
+        .set-row select {
+            padding: 10px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .time-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .time-input input {
+            flex: 1;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .filter-select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+        }
+        
+        .history-item {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .history-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .stats-card {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .stats-card:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .chart {
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .backup-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .category-title {
+            font-size: 1.2em;
+            margin: 20px 0 10px 0;
+            color: rgba(255,255,255,0.9);
+        }
+        
+        .exercise-list {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .exercise-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .btn-block {
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .flex-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .flex-1 {
+            flex: 1;
+            min-width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💪 Workout Tracker</h1>
+            <p>Verfolge deine Fortschritte</p>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showView('select')">Workout</button>
+            <button class="nav-tab" onclick="showView('history')">Historie</button>
+            <button class="nav-tab" onclick="showView('stats')">Stats</button>
+        </div>
+        
+        <!-- Backup Buttons -->
+        <div class="backup-buttons">
+            <button class="btn btn-success flex-1" onclick="exportBackup()">📥 Backup erstellen</button>
+            <button class="btn btn-secondary flex-1" onclick="document.getElementById('importFile').click()">📤 Wiederherstellen</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+        </div>
+        
+        <!-- Workout Selection -->
+        <div id="selectView" class="card">
+            <div class="workout-grid">
+                <div class="workout-card" onclick="startWorkout('push')">
+                    <h3>💪 Push</h3>
+                    <p>Brust, Trizeps, Schultern</p>
+                </div>
+                <div class="workout-card" onclick="startWorkout('pull')">
+                    <h3>🔥 Pull</h3>
+                    <p>Rücken, Bizeps</p>
+                </div>
+                <div class="workout-card" onclick="startWorkout('legs')">
+                    <h3>🦵 Legs</h3>
+                    <p>Beine komplett</p>
+                </div>
+                <div class="workout-card" onclick="startWorkout('abs')">
+                    <h3>🔲 Abs</h3>
+                    <p>Bauchmuskulatur</p>
+                </div>
+                <div class="workout-card" onclick="startWorkout('running')">
+                    <h3>🏃 Rennen</h3>
+                    <p>Laufen & Sprints</p>
+                </div>
+                <div class="workout-card" onclick="startWorkout('kickboxing')">
+                    <h3>🥊 Kickboxen</h3>
+                    <p>Kampfsport Training</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Workout Entry -->
+        <div id="workoutView" class="card hidden"></div>
+        
+        <!-- History -->
+        <div id="historyView" class="card hidden">
+            <select class="filter-select" onchange="filterHistory(this.value)">
+                <option value="all">Alle Workouts</option>
+                <option value="push">Push</option>
+                <option value="pull">Pull</option>
+                <option value="legs">Legs</option>
+                <option value="abs">Abs</option>
+                <option value="running">Rennen</option>
+                <option value="kickboxing">Kickboxen</option>
+            </select>
+            <div id="historyList"></div>
+        </div>
+        
+        <!-- Stats -->
+        <div id="statsView" class="card hidden">
+            <div id="statsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Exercise definitions
+        const EXERCISES = {
+            push: {
+                'Brust': ['Bench Press', 'Incline Bench Press', 'My Chest Exercise', 'Dumbell Bench', 'Dips', 'Pec Deck', 'Deficit Push Ups', 'Incline Push Ups'],
+                'Trizeps': ['Overhead Extensions', 'Push Downs', 'Push Ups', 'Skull Crusher', 'Triceps Kickbacks'],
+                'Schulter': ['Shoulder Press', 'Lateral Raise']
+            },
+            pull: {
+                'Rücken': ['Pull Ups', 'Pull Down', 'Rows', 'TBar Rows', 'Death Rows', 'Lower Back Extension', 'Chest Supported Rows', 'Shrugs', 'Reverse Cable Flys', 'Reverse Pec', 'Face Pulls', 'Pull Over'],
+                'Bizeps': ['EZ Bar Curl', 'Curl', 'Preacher Curl Machine', 'Hammer Curl', 'Reverse Curl', '21s']
+            },
+            legs: {
+                'Quads': ['Squad', 'Leg Press', 'Leg Extensions'],
+                'Hamstrings': ['Romainian Dead Lift', 'Leg Curl', 'Hip Press'],
+                'Inner': ['Leg Closes'],
+                'Calves': ['Calf Raises']
+            },
+            abs: {
+                'Bauch': ['Full Leg Raises', 'Leg Raises', 'Half Dragon Flys', 'Decline Crunches', 'Crunches', 'L-Sit']
+            }
+        };
+
+        let workouts = [];
+        let currentWorkout = null;
+        let currentView = 'select';
+        let editingId = null;
+
+        // Load workouts from localStorage
+        function loadWorkouts() {
+            const stored = localStorage.getItem('workouts');
+            if (stored) {
+                workouts = JSON.parse(stored);
+            }
+        }
+
+        // Save workouts to localStorage
+        function saveWorkouts() {
+            localStorage.setItem('workouts', JSON.stringify(workouts));
+        }
+
+        // Show view
+        function showView(view) {
+            currentView = view;
+            document.getElementById('selectView').classList.add('hidden');
+            document.getElementById('workoutView').classList.add('hidden');
+            document.getElementById('historyView').classList.add('hidden');
+            document.getElementById('statsView').classList.add('hidden');
+            
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (view === 'select') {
+                document.getElementById('selectView').classList.remove('hidden');
+            } else if (view === 'history') {
+                document.getElementById('historyView').classList.remove('hidden');
+                renderHistory();
+            } else if (view === 'stats') {
+                document.getElementById('statsView').classList.remove('hidden');
+                renderStats();
+            }
+        }
+
+        // Start new workout
+        function startWorkout(type) {
+            editingId = null;
+            currentWorkout = {
+                type: type,
+                date: new Date().toISOString().split('T')[0],
+                exercises: [],
+                runs: [],
+                duration: { hours: '', minutes: '', seconds: '' }
+            };
+            renderWorkoutForm();
+        }
+
+        // Render workout form
+        function renderWorkoutForm() {
+            const view = document.getElementById('workoutView');
+            view.classList.remove('hidden');
+            document.getElementById('selectView').classList.add('hidden');
+            
+            let html = `
+                <h2>${editingId ? 'Bearbeiten' : 'Neues'} ${getWorkoutTypeName(currentWorkout.type)} Workout</h2>
+                <div class="input-group">
+                    <label>Datum</label>
+                    <input type="date" value="${currentWorkout.date}" onchange="currentWorkout.date = this.value">
+                </div>
+            `;
+            
+            if (['push', 'pull', 'legs', 'abs'].includes(currentWorkout.type)) {
+                html += renderStrengthWorkout();
+            } else if (currentWorkout.type === 'running') {
+                html += renderRunningWorkout();
+            } else if (currentWorkout.type === 'kickboxing') {
+                html += renderKickboxingWorkout();
+            }
+            
+            view.innerHTML = html;
+        }
+
+        // Render strength workout
+        function renderStrengthWorkout() {
+            let html = '';
+            
+            if (currentWorkout.exercises.length === 0) {
+                html += '<h3>Übung wählen:</h3>';
+                Object.entries(EXERCISES[currentWorkout.type]).forEach(([category, exercises]) => {
+                    html += `<div class="category-title">${category}</div>`;
+                    html += '<div class="exercise-buttons">';
+                    exercises.forEach(ex => {
+                        html += `<button class="exercise-btn" onclick="addExercise('${ex}')">${ex}</button>`;
+                    });
+                    html += '</div>';
+                });
+                html += '<button class="btn btn-secondary btn-block" onclick="addCustomExercise()">+ Eigene Übung</button>';
+            } else {
+                currentWorkout.exercises.forEach((exercise, exIdx) => {
+                    html += `
+                        <div class="exercise-list">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div class="exercise-name">${exercise.name}</div>
+                                <button class="btn btn-danger" onclick="removeExercise(${exIdx})">🗑️</button>
+                            </div>
+                    `;
+                    
+                    exercise.sets.forEach((set, setIdx) => {
+                        html += `
+                            <div class="set-row">
+                                <span style="min-width: 80px;">Satz ${setIdx + 1}</span>
+                                <input type="number" placeholder="Wdh" value="${set.reps}" 
+                                    onchange="currentWorkout.exercises[${exIdx}].sets[${setIdx}].reps = this.value" 
+                                    style="width: 80px;">
+                                <input type="number" step="0.5" placeholder="kg" value="${set.weight}" 
+                                    onchange="currentWorkout.exercises[${exIdx}].sets[${setIdx}].weight = this.value" 
+                                    style="flex: 1;">
+                                <select onchange="currentWorkout.exercises[${exIdx}].sets[${setIdx}].form = this.value" 
+                                    style="flex: 1;">
+                                    <option value="Standard" ${set.form === 'Standard' ? 'selected' : ''}>Standard</option>
+                                    <option value="Gut" ${set.form === 'Gut' ? 'selected' : ''}>Gut</option>
+                                    <option value="Sehr gut" ${set.form === 'Sehr gut' ? 'selected' : ''}>Sehr gut</option>
+                                </select>
+                                ${exercise.sets.length > 1 ? `<button class="btn btn-danger" onclick="removeSet(${exIdx}, ${setIdx})">✕</button>` : ''}
+                            </div>
+                        `;
+                    });
+                    
+                    html += `
+                            <button class="btn btn-secondary btn-block" onclick="addSet(${exIdx})">+ Satz hinzufügen</button>
+                        </div>
+                    `;
+                });
+                
+                html += '<h3 style="margin-top: 30px;">Weitere Übung hinzufügen:</h3>';
+                Object.entries(EXERCISES[currentWorkout.type]).forEach(([category, exercises]) => {
+                    html += `<div class="category-title">${category}</div>`;
+                    html += '<div class="exercise-buttons">';
+                    exercises.forEach(ex => {
+                        html += `<button class="exercise-btn" onclick="addExercise('${ex}')">${ex}</button>`;
+                    });
+                    html += '</div>';
+                });
+                html += '<button class="btn btn-secondary btn-block" onclick="addCustomExercise()">+ Eigene Übung</button>';
+                
+                html += '<button class="btn btn-primary btn-block" style="margin-top: 20px;" onclick="saveWorkout()">Workout speichern</button>';
+            }
+            
+            return html;
+        }
+
+        // Render running workout
+        function renderRunningWorkout() {
+            let html = '';
+            
+            currentWorkout.runs.forEach((run, runIdx) => {
+                html += `
+                    <div class="exercise-list">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <h3>Lauf ${runIdx + 1}</h3>
+                            <button class="btn btn-danger" onclick="removeRun(${runIdx})">🗑️</button>
+                        </div>
+                        <div class="input-group">
+                            <label>Strecke (km)</label>
+                            <input type="number" step="0.1" placeholder="z.B. 5.0" value="${run.distance}" 
+                                onchange="currentWorkout.runs[${runIdx}].distance = this.value">
+                        </div>
+                        <div class="input-group">
+                            <label>Zeit</label>
+                            <div class="time-input">
+                                <input type="number" placeholder="Std" value="${run.time.hours}" 
+                                    onchange="currentWorkout.runs[${runIdx}].time.hours = this.value">
+                                <input type="number" placeholder="Min" value="${run.time.minutes}" 
+                                    onchange="currentWorkout.runs[${runIdx}].time.minutes = this.value">
+                                <input type="number" placeholder="Sek" value="${run.time.seconds}" 
+                                    onchange="currentWorkout.runs[${runIdx}].time.seconds = this.value">
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label>Anzahl Sprints (optional)</label>
+                            <input type="number" placeholder="z.B. 3" value="${run.sprints}" 
+                                onchange="currentWorkout.runs[${runIdx}].sprints = this.value">
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '<button class="btn btn-secondary btn-block" onclick="addRun()">+ Weiteren Lauf hinzufügen</button>';
+            html += '<button class="btn btn-primary btn-block" style="margin-top: 10px;" onclick="saveWorkout()">Workout speichern</button>';
+            
+            return html;
+        }
+
+        // Render kickboxing workout
+        function renderKickboxingWorkout() {
+            return `
+                <div class="input-group">
+                    <label>Trainingsdauer</label>
+                    <div class="time-input">
+                        <div style="flex: 1;">
+                            <input type="number" placeholder="Std" value="${currentWorkout.duration.hours}" 
+                                onchange="currentWorkout.duration.hours = this.value">
+                            <small style="display: block; margin-top: 5px; opacity: 0.8;">Stunden</small>
+                        </div>
+                        <div style="flex: 1;">
+                            <input type="number" placeholder="Min" value="${currentWorkout.duration.minutes}" 
+                                onchange="currentWorkout.duration.minutes = this.value">
+                            <small style="display: block; margin-top: 5px; opacity: 0.8;">Minuten</small>
+                        </div>
+                        <div style="flex: 1;">
+                            <input type="number" placeholder="Sek" value="${currentWorkout.duration.seconds}" 
+                                onchange="currentWorkout.duration.seconds = this.value">
+                            <small style="display: block; margin-top: 5px; opacity: 0.8;">Sekunden</small>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" onclick="saveWorkout()">Workout speichern</button>
+            `;
+        }
+
+        // Add exercise
+        function addExercise(name) {
+            currentWorkout.exercises.push({
+                name: name,
+                sets: [{ reps: '', weight: '', form: 'Standard' }]
+            });
+            renderWorkoutForm();
+        }
+
+        // Add custom exercise
+        function addCustomExercise() {
+            const name = prompt('Übungsname eingeben:');
+            if (name && name.trim()) {
+                addExercise(name.trim());
+            }
+        }
+
+        // Remove exercise
+        function removeExercise(idx) {
+            currentWorkout.exercises.splice(idx, 1);
+            renderWorkoutForm();
+        }
+
+        // Add set
+        function addSet(exIdx) {
+            currentWorkout.exercises[exIdx].sets.push({ reps: '', weight: '', form: 'Standard' });
+            renderWorkoutForm();
+        }
+
+        // Remove set
+        function removeSet(exIdx, setIdx) {
+            currentWorkout.exercises[exIdx].sets.splice(setIdx, 1);
+            renderWorkoutForm();
+        }
+
+        // Add run
+        function addRun() {
+            currentWorkout.runs.push({
+                distance: '',
+                time: { hours: '', minutes: '', seconds: '' },
+                sprints: ''
+            });
+            renderWorkoutForm();
+        }
+
+        // Remove run
+        function removeRun(idx) {
+            currentWorkout.runs.splice(idx, 1);
+            renderWorkoutForm();
+        }
+
+        // Save workout
+        function saveWorkout() {
+            if (editingId) {
+                const idx = workouts.findIndex(w => w.id === editingId);
+                workouts[idx] = { ...currentWorkout, id: editingId, timestamp: workouts[idx].timestamp };
+                editingId = null;
+            } else {
+                currentWorkout.id = Date.now();
+                currentWorkout.timestamp = new Date().toISOString();
+                workouts.unshift(currentWorkout);
+            }
+            
+            saveWorkouts();
+            currentWorkout = null;
+            document.getElementById('workoutView').classList.add('hidden');
+            document.getElementById('selectView').classList.remove('hidden');
+            alert('Workout gespeichert!');
+        }
+
+        // Get workout type name
+        function getWorkoutTypeName(type) {
+            const names = {
+                push: 'Push',
+                pull: 'Pull',
+                legs: 'Legs',
+                abs: 'Abs',
+                running: 'Rennen',
+                kickboxing: 'Kickboxen'
+            };
+            return names[type] || type;
+        }
+
+        // Render history
+        function renderHistory(filter = 'all') {
+            const filtered = filter === 'all' ? workouts : workouts.filter(w => w.type === filter);
+            const list = document.getElementById('historyList');
+            
+            if (filtered.length === 0) {
+                list.innerHTML = '<p style="text-align: center; padding: 40px;">Noch keine Workouts vorhanden</p>';
+                return;
+            }
+            
+            let html = '';
+            filtered.forEach(workout => {
+                html += `
+                    <div class="history-item">
+                        <div class="history-header">
+                            <div>
+                                <h3>${getWorkoutIcon(workout.type)} ${getWorkoutTypeName(workout.type)}</h3>
+                                <p>${new Date(workout.date).toLocaleDateString('de-DE')}</p>
+                            </div>
+                            <div class="history-actions">
+                                <button class="btn btn-secondary" onclick="editWorkout(${workout.id})">✏️</button>
+                                <button class="btn btn-danger" onclick="deleteWorkout(${workout.id})">🗑️</button>
+                            </div>
+                        </div>
+                `;
+                
+                if (workout.exercises) {
+                    workout.exercises.forEach(ex => {
+                        html += `
+                            <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; margin-bottom: 10px;">
+                                <strong>${ex.name}</strong><br>
+                        `;
+                        ex.sets.forEach((set, idx) => {
+                            html += `<small>Satz ${idx + 1}: ${set.reps} Wdh × ${set.weight} kg (${set.form})</small><br>`;
+                        });
+                        html += '</div>';
+                    });
+                }
+                
+                if (workout.runs) {
+                    workout.runs.forEach((run, idx) => {
+                        html += `
+                            <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; margin-bottom: 10px;">
+                                <strong>Lauf ${idx + 1}</strong><br>
+                                <small>Strecke: ${run.distance} km</small><br>
+                                <small>Zeit: ${run.time.hours || 0}:${String(run.time.minutes || 0).padStart(2, '0')}:${String(run.time.seconds || 0).padStart(2, '0')}</small><br>
+                                ${run.sprints ? `<small>Sprints: ${run.sprints}x 100m</small>` : ''}
+                            </div>
+                        `;
+                    });
+                }
+                
+                if (workout.duration) {
+                    html += `
+                        <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px;">
+                            <strong>Trainingsdauer</strong><br>
+                            <small>${workout.duration.hours || 0}:${String(workout.duration.minutes || 0).padStart(2, '0')}:${String(workout.duration.seconds || 0).padStart(2, '0')}</small>
+                        </div>
+                    `;
+                }
+                
+                html += '</div>';
+            });
+            
+            list.innerHTML = html;
+        }
+
+        // Get workout icon
+        function getWorkoutIcon(type) {
+            const icons = {
+                push: '💪',
+                pull: '🔥',
+                legs: '🦵',
+                abs: '🔲',
+                running: '🏃',
+                kickboxing: '🥊'
+            };
+            return icons[type] || '💪';
+        }
+
+        // Filter history
+        function filterHistory(type) {
+            renderHistory(type);
+        }
+
+        // Edit workout
+        function editWorkout(id) {
